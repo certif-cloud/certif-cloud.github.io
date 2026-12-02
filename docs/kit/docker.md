@@ -1,4 +1,5 @@
 # Kit de Supervivencia · Docker
 
-!!! info "Recursos en preparación"
-    Los materiales de esta área se publicarán aquí en cuanto estén validados.
+## Materiales
+
+- [Docker: lo que pasa dentro de la VM](../materiales/CC-D3-T33-Animacion-SimuladorDocker.md): animación interactiva para ver qué hace cada comando de Docker dentro de la máquina virtual.

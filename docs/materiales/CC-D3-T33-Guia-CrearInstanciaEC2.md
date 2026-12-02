@@ -2,7 +2,7 @@
 # Ficha del material
 id: CC-D3-T33-Guia-CrearInstanciaEC2
 titulo: Crear una instancia EC2
-tipo: guia                 # guia | laboratorio | video | banco-preguntas | plantilla-iac
+tipo: guia                 # guia | laboratorio | video | banco-preguntas | plantilla-iac | animacion
 escala: 3
 kit: maquinas-virtuales    # también se usa en el Kit de Supervivencia
 modulos: [CN]
