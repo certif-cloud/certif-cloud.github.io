@@ -16,6 +16,7 @@ En esta web iremos publicando, por Escalas, los recursos educativos abiertos del
 ## Por dónde empezar
 
 - [**El proyecto**](proyecto.md): qué es CERTIF-CLOUD y qué persigue.
+- [**Kit de Supervivencia**](kit/index.md): lo imprescindible para empezar a trabajar en la nube.
 - [**Las Escalas**](escalas/index.md): la ruta de aprendizaje en seis etapas.
 - [**Recursos**](recursos.md): catálogo de los recursos educativos abiertos.
 - [**Guía docente**](guia-docente.md): cómo implantar la metodología en otro centro.

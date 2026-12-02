@@ -29,11 +29,21 @@ theme:
 nav:
   - Inicio: index.md
   - Proyecto: proyecto.md
+  - Kit de Supervivencia:
+      - kit/index.md
+      - "Máquinas virtuales": kit/maquinas-virtuales.md
+      - Redes: kit/redes.md
+      - Terraform: kit/terraform.md
+      - Docker: kit/docker.md
+      - Ansible: kit/ansible.md
   - Escalas:
       - escalas/index.md
       - "Escala 1 · Fundamentos cloud": escalas/escala-1.md
       - "Escala 2 · Redes y conectividad": escalas/escala-2.md
-  - Recursos: recursos.md
+      - "Escala 3 · Infraestructura e IaC": escalas/escala-3.md
+  - Recursos:
+      - recursos.md
+      - "Buscar por módulo o dominio": etiquetas.md
   - Guía docente: guia-docente.md
 
 extra_css:
@@ -42,8 +52,13 @@ extra_css:
 plugins:
   - search:
       lang: es
+  - tags:
+      tags_file: etiquetas.md
 
 markdown_extensions:
   - admonition
   - attr_list
   - md_in_html
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
