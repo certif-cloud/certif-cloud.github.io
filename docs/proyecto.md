@@ -9,6 +9,10 @@
 - Incorporar el uso crítico y profesional de la IA generativa en el trabajo con entornos cloud.
 - Crear un ecosistema de recursos educativos abiertos que otros centros puedan reutilizar.
 
+## Cómo se elaboran los materiales
+
+Todos los recursos del proyecto se elaboran con apoyo de herramientas de **IA generativa** y los **revisa el profesorado** antes de publicarlos: se comprueba su exactitud técnica, se ajustan al currículo y a la programación de cada módulo y se validan en el aula. Es una forma de llevar a la práctica uno de los objetivos del proyecto, el uso crítico y profesional de la IA generativa.
+
 ## Módulos implicados
 
 El módulo optativo **Computación en la Nube (CIFC01)**, que en la memoria de solicitud del proyecto figura con su código anterior (COP055), actúa como eje de coordinación, junto con los módulos de 2.º de ASIR:

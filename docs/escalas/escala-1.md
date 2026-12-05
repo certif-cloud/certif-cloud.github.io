@@ -4,12 +4,12 @@
 
 ## Qué se trabaja
 
-Modelos de servicio (IaaS, PaaS y SaaS), modelos de despliegue, modelo de responsabilidad compartida, infraestructura global de los proveedores y configuración segura de la cuenta cloud.
+Qué es la nube y sus características esenciales, el modelo económico (CapEx frente a OpEx), los principales proveedores, modelos de servicio (IaaS, PaaS y SaaS), modelos de despliegue, modelo de responsabilidad compartida, infraestructura global de los proveedores y configuración segura de la cuenta cloud.
 
 ## Recursos
 
-!!! info "Recursos en preparación"
-    Los laboratorios, videotutoriales, preguntas y plantillas de esta Escala se publicarán aquí en cuanto estén validados.
+### Guías
+- [¿Qué es la nube?](../materiales/CC-D1-T11-Guia-QueEsLaNube.md): los conceptos, antes de tocar la consola.
 
 ### Laboratorios guiados
 *Próximamente.*

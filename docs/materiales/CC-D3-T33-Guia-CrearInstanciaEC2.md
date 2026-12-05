@@ -14,6 +14,7 @@ dominios_aws: [D3]
 tareas_aws: ["3.3"]
 dominios_az900: []         # reservado para el futuro
 estado: validado
+ia_generativa: true        # elaborado con apoyo de IA generativa y revisado por el profesorado
 licencia: CC BY-NC-SA 4.0
 # Etiquetas visibles en la web
 tags:
@@ -46,6 +47,7 @@ La versión de PowerPoint incluye notas para el docente en cada diapositiva.
 | **Módulo y RA** | Computación en la Nube (CIFC01) · RA3, CE a) |
 | **AWS Cloud Practitioner (CLF-C02)** | Dominio 3 · Tecnología y servicios en la nube · Tarea 3.3 |
 | **También en** | [Kit de Supervivencia · Máquinas virtuales](../kit/maquinas-virtuales.md) |
+| **Elaboración** | Con apoyo de IA generativa y revisado por el profesorado |
 | **Licencia** | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es) |
 
 !!! note "Logotipos"

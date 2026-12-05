@@ -9,14 +9,17 @@ El proyecto publicará **30 recursos educativos abiertos**, organizados por Esca
 - **Plantillas de Infraestructura como Código**: código Terraform reutilizable, con destrucción automática de recursos para controlar el gasto.
 - **Animaciones interactivas**: simuladores que se usan en el navegador, sin instalar nada, para ver por dentro cómo funciona una tecnología.
 
+Todos los materiales se elaboran con apoyo de IA generativa y los revisa el profesorado antes de publicarlos ([más información](proyecto.md#como-se-elaboran-los-materiales)).
+
 También puedes [buscar los materiales por módulo o por dominio de certificación](etiquetas.md).
 
-!!! info "Recursos publicados: 2 de 30"
+!!! info "Recursos publicados: 3 de 30"
     El catálogo se irá completando a lo largo del curso.
 
 ## Catálogo
 
 | Material | Tipo | Dónde |
 |---|---|---|
+| [¿Qué es la nube?](materiales/CC-D1-T11-Guia-QueEsLaNube.md) | Guía | Escala 1 |
 | [Crear una instancia EC2](materiales/CC-D3-T33-Guia-CrearInstanciaEC2.md) | Guía | Escala 3 |
 | [Docker: lo que pasa dentro de la VM](materiales/CC-D3-T33-Animacion-SimuladorDocker.md) | Animación interactiva | Kit · Docker |
