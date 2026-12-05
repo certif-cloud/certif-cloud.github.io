@@ -4,12 +4,12 @@
 
 ## Qué se trabaja
 
-Redes virtuales, subredes públicas y privadas, tablas de rutas, puertas de enlace, grupos de seguridad, acceso remoto seguro y conexión entre redes.
+Redes virtuales, subredes públicas y privadas, tablas de rutas, direccionamiento IPv4 e IPv6, IP públicas y elásticas, puertas de enlace, grupos de seguridad, acceso remoto seguro y conexión entre redes.
 
 ## Recursos
 
-!!! info "Recursos en preparación"
-    Los laboratorios, videotutoriales, preguntas y plantillas de esta Escala se publicarán aquí en cuanto estén validados.
+### Guías
+- [Redes en la nube: VPC, subredes y gateways](../materiales/CC-D3-T35-Guia-RedesVPC.md): una red con subredes públicas y privadas construida pieza a pieza en la consola de AWS, con lo que cuesta cada recurso. Incluye un anexo sobre IPv6 y el gateway de solo salida.
 
 ### Laboratorios guiados
 *Próximamente.*
