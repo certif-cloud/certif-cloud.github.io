@@ -13,7 +13,7 @@ Qué es la nube y sus características esenciales, el modelo económico (CapEx f
 - [Modelos de servicio: IaaS, PaaS y SaaS](../materiales/CC-D2-T21-Guia-ModelosServicio.md): quién gestiona cada capa en cada modelo.
 
 ### Laboratorios guiados
-*Próximamente.*
+- [¿Quién se encarga de qué? Responsabilidad compartida](../materiales/CC-D2-T21-Lab-ResponsabilidadCompartida.md): IaaS, servicio gestionado y SaaS comprobados en la consola de AWS.
 
 ### Videotutoriales
 *Próximamente.*
