@@ -10,6 +10,7 @@ Qué es la nube y sus características esenciales, el modelo económico (CapEx f
 
 ### Guías
 - [¿Qué es la nube?](../materiales/CC-D1-T11-Guia-QueEsLaNube.md): los conceptos, antes de tocar la consola.
+- [Modelos de servicio: IaaS, PaaS y SaaS](../materiales/CC-D2-T21-Guia-ModelosServicio.md): quién gestiona cada capa en cada modelo.
 
 ### Laboratorios guiados
 *Próximamente.*

@@ -13,7 +13,7 @@ Todos los materiales se elaboran con apoyo de IA generativa y los revisa el prof
 
 También puedes [buscar los materiales por módulo o por dominio de certificación](etiquetas.md).
 
-!!! info "Recursos publicados: 3 de 30"
+!!! info "Recursos publicados: 4 de 30"
     El catálogo se irá completando a lo largo del curso.
 
 ## Catálogo
@@ -21,5 +21,6 @@ También puedes [buscar los materiales por módulo o por dominio de certificaci�
 | Material | Tipo | Dónde |
 |---|---|---|
 | [¿Qué es la nube?](materiales/CC-D1-T11-Guia-QueEsLaNube.md) | Guía | Escala 1 |
+| [Modelos de servicio: IaaS, PaaS y SaaS](materiales/CC-D2-T21-Guia-ModelosServicio.md) | Guía | Escala 1 |
 | [Crear una instancia EC2](materiales/CC-D3-T33-Guia-CrearInstanciaEC2.md) | Guía | Escala 3 |
 | [Docker: lo que pasa dentro de la VM](materiales/CC-D3-T33-Animacion-SimuladorDocker.md) | Animación interactiva | Kit · Docker |
