@@ -11,6 +11,7 @@ Qué es la nube y sus características esenciales, el modelo económico (CapEx f
 ### Guías
 - [¿Qué es la nube?](../materiales/CC-D1-T11-Guia-QueEsLaNube.md): los conceptos, antes de tocar la consola.
 - [Modelos de servicio: IaaS, PaaS y SaaS](../materiales/CC-D2-T21-Guia-ModelosServicio.md): quién gestiona cada capa en cada modelo.
+- [Modelos de despliegue: pública, privada e híbrida](../materiales/CC-D3-T31-Guia-ModelosDespliegue.md): de quién es la nube, dónde está y con quién se comparte, y cómo se evalúan sus ventajas y desventajas.
 
 ### Laboratorios guiados
 - [¿Quién se encarga de qué? Responsabilidad compartida](../materiales/CC-D2-T21-Lab-ResponsabilidadCompartida.md): IaaS, servicio gestionado y SaaS comprobados en la consola de AWS.
