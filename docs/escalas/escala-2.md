@@ -10,6 +10,7 @@ Redes virtuales, subredes públicas y privadas, tablas de rutas, direccionamient
 
 ### Guías
 - [Redes en la nube: VPC, subredes y gateways](../materiales/CC-D3-T35-Guia-RedesVPC.md): una red con subredes públicas y privadas construida pieza a pieza en la consola de AWS, con lo que cuesta cada recurso. Incluye un anexo sobre IPv6 y el gateway de solo salida.
+- [Seguridad de red: grupos de seguridad y ACL de red](../materiales/CC-D3-T35-Guia-SeguridadRed.md): quién puede hablar con quién dentro de la VPC, las dos capas de filtrado y cómo saber cuál está bloqueando el tráfico.
 - [Conexión entre redes: emparejamiento, VPN y conexiones directas](../materiales/CC-D3-T35-Guia-ConexionRedes.md): cómo se une una VPC con otras VPC, con un servicio concreto o con la red de la empresa, cuánto cuesta cada opción y cuál elegir en cada caso.
 
 ### Laboratorios guiados
