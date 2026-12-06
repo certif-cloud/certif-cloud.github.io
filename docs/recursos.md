@@ -13,7 +13,7 @@ Todos los materiales se elaboran con apoyo de IA generativa y los revisa el prof
 
 También puedes [buscar los materiales por módulo o por dominio de certificación](etiquetas.md).
 
-!!! info "Recursos publicados: 10 de 30"
+!!! info "Recursos publicados: 12 de 30"
     El catálogo se irá completando a lo largo del curso.
 
 ## Catálogo
@@ -28,5 +28,7 @@ También puedes [buscar los materiales por módulo o por dominio de certificaci�
 | [Conexión entre redes: emparejamiento, VPN y conexiones directas](materiales/CC-D3-T35-Guia-ConexionRedes.md) | Guía | Escala 2 |
 | [El viaje de un paquete: grupos de seguridad y ACL de red](materiales/CC-D3-T35-Animacion-ViajePaquete.md) | Animación interactiva | Escala 2 |
 | [Construye la red de la empresa en AWS](materiales/CC-D3-T35-Lab-RedEmpresaConsola.md) | Laboratorio guiado | Escala 2 |
+| [Conecta tu red con la de un compañero](materiales/CC-D3-T35-Lab-InterconexionVPC.md) | Laboratorio guiado | Escala 2 |
+| [Une tres redes con un Transit Gateway](materiales/CC-D3-T35-Lab-TransitGateway.md) | Laboratorio guiado | Escala 2 |
 | [Crear una instancia EC2](materiales/CC-D3-T33-Guia-CrearInstanciaEC2.md) | Guía | Escala 3 |
 | [Docker: lo que pasa dentro de la VM](materiales/CC-D3-T33-Animacion-SimuladorDocker.md) | Animación interactiva | Kit · Docker |

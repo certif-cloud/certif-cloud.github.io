@@ -14,6 +14,8 @@ Redes virtuales, subredes públicas y privadas, tablas de rutas, direccionamient
 
 ### Laboratorios guiados
 - [Construye la red de la empresa en AWS](../materiales/CC-D3-T35-Lab-RedEmpresaConsola.md): una VPC completa montada en la consola a partir de requisitos, no de instrucciones, con presupuesto previo y cinco pruebas para demostrar que funciona.
+- [Conecta tu red con la de un compañero](../materiales/CC-D3-T35-Lab-InterconexionVPC.md): en parejas, cada uno desde su cuenta, se emparejan las dos VPC y se comprueba con cinco pruebas qué permite el camino y qué no.
+- [Une tres redes con un Transit Gateway](../materiales/CC-D3-T35-Lab-TransitGateway.md): paso a paso, tres VPC conectadas a un único Transit Gateway; las pruebas demuestran la transitividad que el emparejamiento no tiene.
 
 ### Videotutoriales
 *Próximamente.*
