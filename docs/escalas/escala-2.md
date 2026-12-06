@@ -22,3 +22,6 @@ Redes virtuales, subredes públicas y privadas, tablas de rutas, direccionamient
 
 ### Plantillas de Infraestructura como Código
 *Próximamente.*
+
+### Animaciones interactivas
+- [El viaje de un paquete: grupos de seguridad y ACL de red](../materiales/CC-D3-T35-Animacion-ViajePaquete.md): enciende y apaga reglas y sigue un paquete por la tabla de rutas, la ACL de red y el grupo de seguridad, a la ida y a la vuelta.

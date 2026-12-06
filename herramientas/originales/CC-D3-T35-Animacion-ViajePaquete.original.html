@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El viaje de un paquete: grupos de seguridad y ACL de red</title>
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#eef2f8;
+    --surface:#ffffff;
+    --surface-2:#f6f8fc;
+    --ink:#101b33;
+    --ink-soft:#44536e;
+    --ink-faint:#7b88a1;
+    --line:#d7dfec;
+    --blue:#1d6fa5;
+    --blue-soft:#dcebf6;
+    --green:#1d7a46;
+    --green-soft:#d9f0e2;
+    --red:#b5283a;
+    --red-soft:#fadfe3;
+    --amber:#9a6200;
+    --amber-soft:#fdeccc;
+    --dark:#0f3a57;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(16,27,51,.06), 0 8px 24px rgba(16,27,51,.07);
+    box-sizing:border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      color-scheme: dark;
+      --bg:#0b1322;
+      --surface:#141f36;
+      --surface-2:#1b2740;
+      --ink:#eaf0fa;
+      --ink-soft:#b3c0d6;
+      --ink-faint:#8495b2;
+      --line:#2a3851;
+      --blue:#6fc1e7;
+      --blue-soft:#15324a;
+      --green:#5fd394;
+      --green-soft:#17402b;
+      --red:#ff8b9b;
+      --red-soft:#4a1a24;
+      --amber:#f4b740;
+      --amber-soft:#43320d;
+      --dark:#070d19;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --bg:#0b1322; --surface:#141f36; --surface-2:#1b2740;
+    --ink:#eaf0fa; --ink-soft:#b3c0d6; --ink-faint:#8495b2; --line:#2a3851;
+    --blue:#6fc1e7; --blue-soft:#15324a; --green:#5fd394; --green-soft:#17402b;
+    --red:#ff8b9b; --red-soft:#4a1a24; --amber:#f4b740; --amber-soft:#43320d;
+    --dark:#070d19;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-padding-top: env(safe-area-inset-top, 0px); height:100%}
+  body{
+    margin:0; min-height:100%;
+    background:var(--bg); color:var(--ink);
+    font-family:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    font-size:16px; line-height:1.5;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:24px 18px 64px}
+  header.top{margin-bottom:18px}
+  h1{font-size:clamp(1.5rem,4.2vw,2.1rem); line-height:1.15; margin:.2em 0 .25em; letter-spacing:-.01em}
+  .lede{color:var(--ink-soft); margin:0; max-width:62ch}
+  .tabs{display:flex; gap:6px; flex-wrap:wrap; margin:22px 0 16px; border-bottom:1px solid var(--line)}
+  .tab{
+    appearance:none; border:0; background:none; cursor:pointer;
+    font:inherit; font-weight:600; color:var(--ink-faint);
+    padding:10px 14px; border-bottom:3px solid transparent; margin-bottom:-1px;
+  }
+  .tab[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--blue)}
+  .tab:focus-visible{outline:2px solid var(--blue); outline-offset:2px; border-radius:6px}
+  .panel[hidden]{display:none}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow)}
+  .pad{padding:16px}
+  .grid{display:grid; gap:16px}
+  @media (min-width:900px){ .cols{grid-template-columns:1.25fr .95fr} }
+
+  /* ---------- escenario ---------- */
+  .chooser{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    appearance:none; cursor:pointer; font:inherit; font-size:.88rem;
+    border:1px solid var(--line); background:var(--surface-2); color:var(--ink-soft);
+    border-radius:999px; padding:7px 13px;
+  }
+  .chip[aria-pressed="true"]{background:var(--blue-soft); border-color:var(--blue); color:var(--ink); font-weight:600}
+  .chip:focus-visible{outline:2px solid var(--blue); outline-offset:2px}
+
+  /* ---------- escena ---------- */
+  .stage{position:relative; padding:14px 6px 6px; overflow-x:auto}
+  .lane{display:flex; align-items:stretch; gap:8px; min-width:620px}
+  .station{
+    flex:1; min-width:98px; background:var(--surface-2); border:2px solid var(--line);
+    border-radius:12px; padding:10px 9px; text-align:center; transition:border-color .25s, background .25s;
+  }
+  .station .ico{font-size:1.35rem; line-height:1}
+  .station .nm{font-weight:700; font-size:.82rem; margin-top:4px}
+  .station .sub{font-size:.7rem; color:var(--ink-faint); margin-top:2px; min-height:2.2em}
+  .station.active{border-color:var(--blue); background:var(--blue-soft)}
+  .station.pass{border-color:var(--green); background:var(--green-soft)}
+  .station.block{border-color:var(--red); background:var(--red-soft)}
+  @media (max-width:640px){
+    .stage{overflow-x:visible}
+    .lane{flex-direction:column; min-width:0; gap:6px}
+    .station{display:grid; grid-template-columns:2rem 1fr auto; align-items:center; gap:10px; text-align:left; padding:8px 12px}
+    .station .nm{margin:0}
+    .station .sub{min-height:0; margin:0; text-align:right}
+  }
+  .packet{
+    position:absolute; width:22px; height:22px; border-radius:50%;
+    background:var(--blue); box-shadow:0 0 0 5px color-mix(in srgb, var(--blue) 25%, transparent);
+    left:0; top:0; opacity:0; pointer-events:none;
+    transition:transform .55s cubic-bezier(.45,.05,.3,1), background .25s, opacity .2s;
+    z-index:3;
+  }
+  .packet.resp{background:var(--amber); box-shadow:0 0 0 5px color-mix(in srgb, var(--amber) 28%, transparent)}
+  .packet.dead{background:var(--red); box-shadow:0 0 0 5px color-mix(in srgb, var(--red) 28%, transparent)}
+  .legend{display:flex; gap:14px; flex-wrap:wrap; font-size:.76rem; color:var(--ink-faint); margin-top:10px; padding:0 8px}
+  .dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; vertical-align:middle}
+
+  .controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px; padding:0 8px}
+  .btn{
+    appearance:none; cursor:pointer; font:inherit; font-weight:600;
+    border:1px solid transparent; border-radius:10px; padding:9px 16px;
+    background:var(--blue); color:#fff;
+  }
+  .btn.ghost{background:transparent; color:var(--ink-soft); border-color:var(--line)}
+  .btn:disabled{opacity:.5; cursor:default}
+  .btn:focus-visible{outline:2px solid var(--blue); outline-offset:2px}
+
+  /* ---------- relato ---------- */
+  .log{list-style:none; margin:0; padding:0; font-size:.9rem}
+  .log li{
+    display:flex; gap:9px; padding:8px 0; border-bottom:1px solid var(--line);
+    opacity:0; transform:translateY(4px); animation:in .25s forwards;
+  }
+  .log li:last-child{border-bottom:0}
+  @keyframes in{to{opacity:1; transform:none}}
+  .log .mark{flex:none; width:20px; text-align:center; font-weight:700}
+  .ok{color:var(--green)} .no{color:var(--red)} .nt{color:var(--amber)}
+  .verdict{border-radius:12px; padding:12px 14px; font-weight:600; margin-top:12px}
+  .verdict.good{background:var(--green-soft); color:var(--green)}
+  .verdict.bad{background:var(--red-soft); color:var(--red)}
+  .verdict.warn{background:var(--amber-soft); color:var(--amber)}
+  .verdict small{display:block; font-weight:400; color:var(--ink-soft); margin-top:4px}
+
+  /* ---------- reglas ---------- */
+  h3.sec{font-size:.74rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 8px}
+  .rules{list-style:none; margin:0 0 16px; padding:0; font-family:"JetBrains Mono", ui-monospace, Consolas, monospace; font-size:.78rem}
+  .rules li{
+    display:flex; align-items:center; gap:9px; padding:6px 8px; border-radius:8px;
+    border:1px solid transparent; transition:background .2s, border-color .2s;
+  }
+  .rules li.hit{background:var(--blue-soft); border-color:var(--blue)}
+  .rules li.off{opacity:.42; text-decoration:line-through}
+  .rules .num{color:var(--ink-faint); min-width:3.1em}
+  .rules .act{margin-left:auto; font-weight:700; font-size:.72rem}
+  .rules .act.a{color:var(--green)} .rules .act.d{color:var(--red)}
+  .rules input{accent-color:var(--blue); width:15px; height:15px; flex:none}
+  .fixed{font-style:italic; color:var(--ink-faint)}
+  .note{font-size:.8rem; color:var(--ink-faint); margin:0 0 14px}
+
+  /* ---------- estado vs sin estado ---------- */
+  .two{display:grid; gap:16px}
+  @media (min-width:760px){ .two{grid-template-columns:1fr 1fr} }
+  .box{background:var(--surface-2); border:1px solid var(--line); border-radius:12px; padding:14px}
+  .box h4{margin:0 0 2px; font-size:1rem}
+  .box .tag{font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase}
+  .flowrow{
+    display:flex; gap:8px; align-items:center; padding:9px 10px; margin-top:8px;
+    border-radius:9px; background:var(--surface); border:1px solid var(--line);
+    font-size:.84rem; opacity:.35; transition:opacity .3s, border-color .3s, background .3s;
+  }
+  .flowrow.on{opacity:1; border-color:var(--blue)}
+  .flowrow.on.good{border-color:var(--green); background:var(--green-soft)}
+  .flowrow.on.bad{border-color:var(--red); background:var(--red-soft)}
+  .flowrow .k{font-family:"JetBrains Mono", monospace; font-size:.74rem; color:var(--ink-faint); flex:none}
+  .memory{margin-top:10px; font-family:"JetBrains Mono", monospace; font-size:.74rem; min-height:3.4em;
+          background:var(--dark); color:#cfe0ff; border-radius:9px; padding:9px 10px}
+  .memory .ghostline{color:#6d84ad}
+
+  /* ---------- retos ---------- */
+  .quiz{margin:0 0 18px}
+  .quiz p.q{font-weight:600; margin:0 0 10px}
+  .opts{display:flex; flex-direction:column; gap:7px}
+  .opt{
+    appearance:none; text-align:left; cursor:pointer; font:inherit; font-size:.9rem;
+    border:1px solid var(--line); background:var(--surface-2); color:var(--ink);
+    border-radius:10px; padding:10px 13px;
+  }
+  .opt.good{border-color:var(--green); background:var(--green-soft)}
+  .opt.bad{border-color:var(--red); background:var(--red-soft)}
+  .opt:focus-visible{outline:2px solid var(--blue); outline-offset:2px}
+  .fb{font-size:.86rem; color:var(--ink-soft); margin-top:9px; display:none}
+  .fb.show{display:block}
+  @media (prefers-reduced-motion: reduce){
+    .packet, .station, .flowrow, .rules li{transition:none}
+    .log li{animation:none; opacity:1; transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>El viaje de un paquete</h1>
+  <p class="lede">Un paquete que entra en la VPC pasa por tres puntos: la tabla de rutas, la ACL de la subred y el grupo de seguridad de la instancia. Enciende y apaga reglas, lanza el paquete y mira dónde se queda. Es una simulación: el recorrido está simplificado.</p>
+</header>
+
+<div class="tabs" role="tablist" aria-label="Secciones">
+  <button class="tab" role="tab" id="tab-sim" aria-controls="panel-sim" aria-selected="true">Simulador</button>
+  <button class="tab" role="tab" id="tab-state" aria-controls="panel-state" aria-selected="false">Con estado / sin estado</button>
+  <button class="tab" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="false">Retos</button>
+</div>
+
+<!-- =============== SIMULADOR =============== -->
+<section class="panel" id="panel-sim" role="tabpanel" aria-labelledby="tab-sim">
+
+  <div class="card pad" style="margin-bottom:16px">
+    <h3 class="sec">1 · Elige la prueba</h3>
+    <div class="chooser" id="scenarios"></div>
+    <p class="note" id="scDesc" style="margin:12px 0 0" aria-live="polite"></p>
+  </div>
+
+  <div class="grid cols">
+    <div>
+      <div class="card">
+        <div class="stage" id="stage">
+          <div class="lane" id="lane">
+            <div class="station" id="st-net"><div class="ico">🌐</div><div class="nm">Internet</div><div class="sub" data-sub></div></div>
+            <div class="station" id="st-rt"><div class="ico">🧭</div><div class="nm">Tabla de rutas</div><div class="sub" data-sub></div></div>
+            <div class="station" id="st-acl"><div class="ico">🚧</div><div class="nm">ACL de red</div><div class="sub" data-sub></div></div>
+            <div class="station" id="st-sg"><div class="ico">🛡️</div><div class="nm">Grupo de seguridad</div><div class="sub" data-sub></div></div>
+            <div class="station" id="st-ec2"><div class="ico">🖥️</div><div class="nm">Instancia web</div><div class="sub" data-sub></div></div>
+          </div>
+          <div class="packet" id="packet"></div>
+          <div class="legend">
+            <span><span class="dot" style="background:var(--blue)"></span>Ida (petición)</span>
+            <span><span class="dot" style="background:var(--amber)"></span>Vuelta (respuesta)</span>
+            <span><span class="dot" style="background:var(--red)"></span>Descartado</span>
+          </div>
+          <div class="controls">
+            <button class="btn" id="play">▶ Lanzar el paquete</button>
+            <button class="btn ghost" id="reset">Reiniciar reglas</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card pad" style="margin-top:16px">
+        <h3 class="sec">3 · Qué le pasa al paquete</h3>
+        <ul class="log" id="log" aria-live="polite"><li><span class="mark">·</span><span>Pulsa «Lanzar el paquete» para empezar.</span></li></ul>
+        <div id="verdict" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="card pad">
+      <h3 class="sec">2 · Toca las reglas</h3>
+      <p class="note">Desmarca una regla para ver qué se rompe. La ACL se lee de menor a mayor número y se para en la primera que coincide.</p>
+
+      <h3 class="sec">Tabla de rutas</h3>
+      <ul class="rules" id="r-route"></ul>
+
+      <h3 class="sec">nacl-publica · entrada</h3>
+      <ul class="rules" id="r-nacl-in"></ul>
+
+      <h3 class="sec">nacl-publica · salida</h3>
+      <ul class="rules" id="r-nacl-out"></ul>
+
+      <h3 class="sec">sg-web · entrada</h3>
+      <ul class="rules" id="r-sg-in"></ul>
+
+      <h3 class="sec">sg-web · salida</h3>
+      <ul class="rules" id="r-sg-out"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- =============== CON ESTADO / SIN ESTADO =============== -->
+<section class="panel" id="panel-state" role="tabpanel" aria-labelledby="tab-state" hidden>
+  <div class="card pad">
+    <h3 class="sec">La misma conexión, dos controles</h3>
+    <p class="note">Un cliente de Internet (203.0.113.25, puerto de origen 54321) pide la página al puerto 443 de la instancia. Mira qué hace cada control con la ida y con la vuelta.</p>
+    <div class="controls" style="padding:0">
+      <button class="btn" id="play2">▶ Seguir la conexión</button>
+      <button class="btn ghost" id="reset2">Reiniciar</button>
+    </div>
+
+    <div class="two" style="margin-top:16px">
+      <div class="box">
+        <div class="tag" style="color:var(--green)">Grupo de seguridad</div>
+        <h4>Con estado</h4>
+        <div class="flowrow" id="s1"><span class="k">IDA</span><span>Entra al 443. ¿Hay regla de entrada que lo permita?</span></div>
+        <div class="flowrow" id="s2"><span class="k">SÍ</span><span>Regla «HTTPS 443 desde 0.0.0.0/0»: pasa.</span></div>
+        <div class="flowrow" id="s3"><span class="k">MEMO</span><span>Apunta la conexión en su tabla de estado.</span></div>
+        <div class="flowrow" id="s4"><span class="k">VUELTA</span><span>Sale hacia el puerto 54321 del cliente.</span></div>
+        <div class="flowrow" id="s5"><span class="k">AUTO</span><span>La reconoce: sale sin mirar ninguna regla de salida.</span></div>
+        <div class="memory" id="mem" aria-live="polite"><span class="ghostline">tabla de conexiones vacía</span></div>
+      </div>
+
+      <div class="box">
+        <div class="tag" style="color:var(--red)">ACL de red</div>
+        <h4>Sin estado</h4>
+        <div class="flowrow" id="n1"><span class="k">IDA</span><span>Entra al 443. Lee la lista de ENTRADA por número.</span></div>
+        <div class="flowrow" id="n2"><span class="k">110</span><span>«HTTPS 443 Allow»: pasa.</span></div>
+        <div class="flowrow" id="n3"><span class="k">OLVIDA</span><span>No apunta nada. La conexión no existe para ella.</span></div>
+        <div class="flowrow" id="n4"><span class="k">VUELTA</span><span>Sale hacia el 54321: para la ACL es tráfico nuevo.</span></div>
+        <div class="flowrow" id="n5"><span class="k">120</span><span>Necesita «TCP 1024-65535 Allow» en SALIDA. Sin ella, la respuesta muere aquí.</span></div>
+        <div class="memory" id="mem2"><span class="ghostline">sin memoria: cada paquete se juzga solo</span></div>
+      </div>
+    </div>
+
+    <div class="verdict warn" style="margin-top:18px">Resumen
+      <small>En un grupo de seguridad escribes una regla por conexión. En una ACL escribes dos: la ida y la vuelta. Y funciona igual al revés: si es la instancia la que llama a Internet (apt update), hace falta salida 80/443 y entrada 1024-65535.</small>
+    </div>
+  </div>
+</section>
+
+<!-- =============== RETOS =============== -->
+<section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+  <div class="card pad" id="quizHost"></div>
+</section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- modelo ---------------- */
+  var AULA = "198.51.100.0/24", ATAQUE = "203.0.113.7/32", TODO = "0.0.0.0/0";
+
+  function ipToInt(ip){ var p = ip.split("."); return ((+p[0]<<24)>>>0) + (+p[1]<<16) + (+p[2]<<8) + (+p[3]); }
+  function inCidr(ip, cidr){
+    var parts = cidr.split("/"), base = ipToInt(parts[0]), bits = +parts[1];
+    if(bits === 0) return true;
+    var mask = (0xFFFFFFFF << (32 - bits)) >>> 0;
+    return ((ipToInt(ip) & mask) >>> 0) === ((base & mask) >>> 0);
+  }
+
+  var rules = {};
+  function defaults(){
+    return {
+      route: [
+        { id:"rt-local", fixed:true, on:true, num:"—", txt:"10.0.0.0/16 → local", act:null },
+        { id:"rt-igw", on:true, num:"—", txt:"0.0.0.0/0 → empresa-igw", act:null }
+      ],
+      naclIn: [
+        { id:"ni90",  on:false, num:"90",  txt:"Todo desde 203.0.113.7",   act:"deny",  port:[0,65535],      cidr:ATAQUE },
+        { id:"ni100", on:true,  num:"100", txt:"TCP 80 desde 0.0.0.0/0",   act:"allow", port:[80,80],        cidr:TODO },
+        { id:"ni110", on:true,  num:"110", txt:"TCP 443 desde 0.0.0.0/0",  act:"allow", port:[443,443],      cidr:TODO },
+        { id:"ni120", on:true,  num:"120", txt:"TCP 22 desde el aula",     act:"allow", port:[22,22],        cidr:AULA },
+        { id:"ni130", on:true,  num:"130", txt:"TCP 1024-65535 (vuelta)",  act:"allow", port:[1024,65535],   cidr:TODO },
+        { id:"ni*",   fixed:true, on:true, num:"*", txt:"Todo el tráfico",  act:"deny",  port:[0,65535],      cidr:TODO }
+      ],
+      naclOut: [
+        { id:"no100", on:true, num:"100", txt:"TCP 80 hacia 0.0.0.0/0",    act:"allow", port:[80,80],      cidr:TODO },
+        { id:"no110", on:true, num:"110", txt:"TCP 443 hacia 0.0.0.0/0",   act:"allow", port:[443,443],    cidr:TODO },
+        { id:"no120", on:true, num:"120", txt:"TCP 1024-65535 (vuelta)",   act:"allow", port:[1024,65535], cidr:TODO },
+        { id:"no*",   fixed:true, on:true, num:"*", txt:"Todo el tráfico", act:"deny",  port:[0,65535],    cidr:TODO }
+      ],
+      sgIn: [
+        { id:"si80",  on:true, num:"", txt:"HTTP 80 desde 0.0.0.0/0",  port:[80,80],   cidr:TODO },
+        { id:"si443", on:true, num:"", txt:"HTTPS 443 desde 0.0.0.0/0", port:[443,443], cidr:TODO },
+        { id:"si22",  on:true, num:"", txt:"SSH 22 desde el aula",      port:[22,22],   cidr:AULA },
+        { id:"si8080", on:false, num:"", txt:"TCP 8080 desde 0.0.0.0/0", port:[8080,8080], cidr:TODO }
+      ],
+      sgOut: [
+        { id:"so",   on:true, num:"", txt:"Todo el tráfico de salida", port:[0,65535], cidr:TODO }
+      ]
+    };
+  }
+
+  var SC = [
+    { id:"a", label:"Internet → web:80", dir:"in",  src:"203.0.113.25", port:80,
+      desc:"Alguien de Internet (203.0.113.25) abre la página web. Es el camino normal de una subred pública.", listen:true },
+    { id:"b", label:"Internet → web:22", dir:"in",  src:"203.0.113.25", port:22,
+      desc:"Alguien de Internet intenta entrar por SSH. No está en el aula, así que no debería poder.", listen:true },
+    { id:"c", label:"Aula → web:22", dir:"in",  src:"198.51.100.10", port:22,
+      desc:"Tu PC del aula (198.51.100.10) entra por SSH. Sí debe funcionar.", listen:true },
+    { id:"d", label:"IP atacante → web:80", dir:"in",  src:"203.0.113.7", port:80,
+      desc:"La IP 203.0.113.7 está atacando la web. El puerto 80 está abierto a todo el mundo, así que de entrada pasa. Activa la regla 90 de la ACL y vuelve a lanzar: el grupo de seguridad no sabe denegar, pero la ACL sí.", listen:true },
+    { id:"e", label:"Internet → web:8080", dir:"in",  src:"203.0.113.25", port:8080,
+      desc:"En el 8080 no escucha ningún servicio. La regla 130 de la ACL (puertos efímeros) lo deja pasar, pero el grupo de seguridad lo descarta: timeout. Activa la regla 8080 del grupo de seguridad y vuelve a lanzar: llegará a la instancia y verás un «refused».", listen:false },
+    { id:"f", label:"web → Internet:80 (apt update)", dir:"out", src:"203.0.113.25", port:80,
+      desc:"Ahora es la instancia la que llama fuera para actualizarse: en AWS, apt descarga de los repositorios de Ubuntu por HTTP (80). La ida va por la SALIDA y la vuelta por la ENTRADA.", listen:true }
+  ];
+  var current = SC[0];
+
+  /* ---------------- motor ---------------- */
+  function matchNacl(list, port, ip){
+    for(var i=0;i<list.length;i++){
+      var r = list[i];
+      if(!r.on) continue;
+      if(port >= r.port[0] && port <= r.port[1] && inCidr(ip, r.cidr)) return r;
+    }
+    return null;
+  }
+  function matchSg(list, port, ip){
+    for(var i=0;i<list.length;i++){
+      var r = list[i];
+      if(r.on && port >= r.port[0] && port <= r.port[1] && inCidr(ip, r.cidr)) return r;
+    }
+    return null;
+  }
+
+  var EPH = 54321;
+
+  function simulate(){
+    var s = current, steps = [], hits = [];
+    var igw = rules.route[1].on;
+
+    function step(st, ok, text, hit, phase){
+      steps.push({ station:st, ok:ok, text:text, hit:hit||null, phase:phase||"ida" });
+    }
+
+    if(s.dir === "in"){
+      step("st-net", "n", "Sale del cliente " + s.src + ", puerto de origen " + EPH + ", destino puerto " + s.port + ".");
+      if(!igw){
+        step("st-rt", false, "La subred no tiene ruta 0.0.0.0/0 al Internet Gateway, así que no es pública: aunque la petición llegara, la respuesta no tendría por dónde volver. La conexión no se completa, y ni la ACL ni el grupo de seguridad llegan a contar.");
+        return { steps:steps, end:"ruta" };
+      }
+      step("st-rt", true, "Hay ruta 0.0.0.0/0 → empresa-igw: el paquete entra en la subred pública.");
+
+      var r1 = matchNacl(rules.naclIn, s.port, s.src);
+      if(!r1 || r1.act === "deny"){
+        step("st-acl", false, "ACL de entrada: la primera regla que coincide es la " + (r1 ? r1.num : "*") + " y es DENY. Paquete descartado en silencio.", r1 ? r1.id : "ni*");
+        return { steps:steps, end:"acl-in" };
+      }
+      step("st-acl", true, "ACL de entrada: coincide la regla " + r1.num + " (ALLOW). Pasa.", r1.id);
+
+      var r2 = matchSg(rules.sgIn, s.port, s.src);
+      if(!r2){
+        step("st-sg", false, "Grupo de seguridad: ninguna regla de entrada permite el puerto " + s.port + " desde " + s.src + ". Descartado sin avisar → el cliente ve un timeout.");
+        return { steps:steps, end:"sg-in" };
+      }
+      step("st-sg", true, "Grupo de seguridad: lo permite la regla «" + r2.txt + "». Además apunta la conexión: tiene estado.", r2.id);
+
+      if(!s.listen){
+        step("st-ec2", false, "El paquete llega a la instancia, pero no hay ningún servicio escuchando en el " + s.port + ": el sistema responde «Connection refused» al instante. Ojo, esto no es un bloqueo de red.");
+        return { steps:steps, end:"refused" };
+      }
+      step("st-ec2", true, "La instancia recibe la petición y prepara la respuesta hacia " + s.src + ":" + EPH + ".");
+
+      step("st-sg", true, "Grupo de seguridad (vuelta): reconoce la conexión y la deja salir sin mirar las reglas de salida.", null, "vuelta");
+
+      var r3 = matchNacl(rules.naclOut, EPH, s.src);
+      if(!r3 || r3.act === "deny"){
+        step("st-acl", false, "ACL de salida: la respuesta va al puerto " + EPH + " y, como la ACL no tiene estado, es tráfico nuevo. Coincide la regla " + (r3 ? r3.num : "*") + " (DENY): la respuesta muere aquí. El cliente se queda colgado.", r3 ? r3.id : "no*", "vuelta");
+        return { steps:steps, end:"acl-out" };
+      }
+      step("st-acl", true, "ACL de salida: coincide la regla " + r3.num + " (ALLOW), que cubre los puertos efímeros. Pasa.", r3.id, "vuelta");
+      step("st-rt", true, "Vuelve por el Internet Gateway.", null, "vuelta");
+      step("st-net", true, "La respuesta llega al cliente.", null, "vuelta");
+      return { steps:steps, end:"ok" };
+    }
+
+    /* salida iniciada por la instancia */
+    step("st-ec2", "n", "La instancia abre una conexión hacia Internet: destino " + s.port + ", puerto de origen " + EPH + ".");
+    var o1 = matchSg(rules.sgOut, s.port, s.src);
+    if(!o1){
+      step("st-sg", false, "Grupo de seguridad: no hay regla de salida que permita el puerto " + s.port + ". No sale.");
+      return { steps:steps, end:"sg-out" };
+    }
+    step("st-sg", true, "Grupo de seguridad (salida): lo permite «" + o1.txt + "» y apunta la conexión.", o1.id);
+
+    var o2 = matchNacl(rules.naclOut, s.port, s.src);
+    if(!o2 || o2.act === "deny"){
+      step("st-acl", false, "ACL de salida: coincide la regla " + (o2 ? o2.num : "*") + " (DENY). La instancia no puede actualizarse.", o2 ? o2.id : "no*");
+      return { steps:steps, end:"acl-out" };
+    }
+    step("st-acl", true, "ACL de salida: coincide la regla " + o2.num + " (ALLOW). Pasa.", o2.id);
+
+    if(!igw){
+      step("st-rt", false, "Sin ruta al Internet Gateway no hay salida posible.");
+      return { steps:steps, end:"ruta" };
+    }
+    step("st-rt", true, "Sale por el Internet Gateway.");
+    step("st-net", true, "El servidor de Internet recibe la petición y responde al puerto " + EPH + ".");
+
+    var o3 = matchNacl(rules.naclIn, EPH, s.src);
+    if(!o3 || o3.act === "deny"){
+      step("st-acl", false, "ACL de entrada: la respuesta llega al puerto " + EPH + " y es tráfico nuevo para la ACL. Coincide la regla " + (o3 ? o3.num : "*") + " (DENY): se pierde. apt se queda colgado.", o3 ? o3.id : "ni*", "vuelta");
+      return { steps:steps, end:"acl-in" };
+    }
+    step("st-acl", true, "ACL de entrada: coincide la regla " + o3.num + " (ALLOW), los puertos efímeros. Pasa.", o3.id, "vuelta");
+    step("st-sg", true, "Grupo de seguridad: reconoce la conexión que él mismo dejó salir y permite la respuesta.", null, "vuelta");
+    step("st-ec2", true, "La instancia recibe la respuesta: actualización descargada.", null, "vuelta");
+    return { steps:steps, end:"ok" };
+  }
+
+  var VERDICTS = {
+    ok:     { cls:"good", t:"Conexión completa",        s:"La ida y la vuelta han pasado los tres controles." },
+    ruta:   { cls:"bad",  t:"No hay camino",            s:"Falla el enrutamiento, no la seguridad: sin ruta al Internet Gateway no hay ida y vuelta. Es lo primero que hay que mirar." },
+    "acl-in": { cls:"bad", t:"Lo bloquea la ACL de red (entrada)", s:"El cliente ve un timeout. La ACL actúa en el borde de la subred, antes del grupo de seguridad." },
+    "acl-out":{ cls:"bad", t:"Lo bloquea la ACL de red (salida)",  s:"Caso clásico: como la ACL no tiene estado, hay que permitir también la vuelta por los puertos efímeros." },
+    "sg-in":  { cls:"bad", t:"Lo bloquea el grupo de seguridad",   s:"Solo tiene reglas de permiso: lo que no está autorizado se descarta en silencio, por eso se ve un timeout y no un rechazo." },
+    "sg-out": { cls:"bad", t:"Lo bloquea la salida del grupo de seguridad", s:"Por defecto la salida está abierta; si la cierras, acuérdate de abrir lo que la instancia necesita." },
+    refused:  { cls:"warn", t:"Llega, pero no hay nadie escuchando", s:"«Connection refused» es inmediato y significa que la red te ha dejado pasar. Timeout = lo descarta la red; refused = llega y lo rechaza el sistema." }
+  };
+
+  /* ---------------- pintar reglas ---------------- */
+  function renderRules(){
+    paint("r-route", rules.route);
+    paint("r-nacl-in", rules.naclIn);
+    paint("r-nacl-out", rules.naclOut);
+    paint("r-sg-in", rules.sgIn);
+    paint("r-sg-out", rules.sgOut);
+  }
+  function paint(hostId, list){
+    var host = document.getElementById(hostId);
+    host.textContent = "";
+    list.forEach(function(r){
+      var li = document.createElement("li");
+      li.dataset.rid = r.id;
+      if(!r.on) li.className = "off";
+      if(r.fixed){
+        var sp = document.createElement("span");
+        sp.className = "num"; sp.textContent = r.num;
+        li.appendChild(sp);
+        var tx = document.createElement("span");
+        tx.className = "fixed"; tx.textContent = r.txt;
+        li.appendChild(tx);
+      } else {
+        var cb = document.createElement("input");
+        cb.type = "checkbox"; cb.checked = r.on;
+        cb.setAttribute("aria-label", "Activar regla " + (r.num ? r.num + " " : "") + r.txt);
+        cb.addEventListener("change", function(){ r.on = cb.checked; renderRules(); clearScene(); });
+        li.appendChild(cb);
+        if(r.num){ var n = document.createElement("span"); n.className="num"; n.textContent=r.num; li.appendChild(n); }
+        var t = document.createElement("span"); t.textContent = r.txt; li.appendChild(t);
+      }
+      if(r.act){
+        var a = document.createElement("span");
+        a.className = "act " + (r.act === "allow" ? "a" : "d");
+        a.textContent = r.act === "allow" ? "ALLOW" : "DENY";
+        li.appendChild(a);
+      }
+      host.appendChild(li);
+    });
+  }
+
+  /* ---------------- escena ---------------- */
+  var stage = document.getElementById("stage");
+  var packet = document.getElementById("packet");
+  var logEl = document.getElementById("log");
+  var verdictEl = document.getElementById("verdict");
+  var timers = [];
+
+  function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+  function clearScene(){
+    clearTimers();
+    ["st-net","st-rt","st-acl","st-sg","st-ec2"].forEach(function(id){
+      var el = document.getElementById(id);
+      el.className = "station";
+      el.querySelector("[data-sub]").textContent = "";
+    });
+    document.querySelectorAll(".rules li").forEach(function(li){ li.classList.remove("hit"); });
+    packet.style.opacity = "0";
+    packet.className = "packet";
+    logEl.textContent = "";
+    var li = document.createElement("li");
+    li.innerHTML = '<span class="mark">·</span><span></span>';
+    li.lastChild.textContent = "Pulsa «Lanzar el paquete» para empezar.";
+    logEl.appendChild(li);
+    verdictEl.textContent = "";
+  }
+
+  function moveTo(id){
+    var st = document.getElementById(id).getBoundingClientRect();
+    var sr = stage.getBoundingClientRect();
+    var x = st.left - sr.left + st.width/2 - 11 + stage.scrollLeft;
+    var y = st.top - sr.top + st.height/2 - 11;
+    packet.style.opacity = "1";
+    packet.style.transform = "translate(" + x + "px," + y + "px)";
+  }
+
+  function run(){
+    clearScene();
+    logEl.textContent = "";
+    var res = simulate();
+    var i = 0;
+    document.getElementById("play").disabled = true;
+
+    function next(){
+      if(i >= res.steps.length){
+        var v = VERDICTS[res.end];
+        var d = document.createElement("div");
+        d.className = "verdict " + v.cls;
+        d.textContent = v.t;
+        var sm = document.createElement("small");
+        sm.textContent = v.s;
+        d.appendChild(sm);
+        verdictEl.textContent = "";
+        verdictEl.appendChild(d);
+        document.getElementById("play").disabled = false;
+        return;
+      }
+      var s = res.steps[i++];
+      document.querySelectorAll(".rules li").forEach(function(li){ li.classList.remove("hit"); });
+      if(s.hit){
+        var li = document.querySelector('.rules li[data-rid="' + s.hit + '"]');
+        if(li) li.classList.add("hit");
+      }
+      var el = document.getElementById(s.station);
+      el.className = "station active";
+      packet.className = "packet" + (s.phase === "vuelta" ? " resp" : "");
+      moveTo(s.station);
+
+      timers.push(setTimeout(function(){
+        if(s.ok === true){ el.className = "station pass"; el.querySelector("[data-sub]").textContent = s.phase === "vuelta" ? "vuelta ✓" : "pasa ✓"; }
+        else if(s.ok === false){ el.className = "station block"; el.querySelector("[data-sub]").textContent = "bloquea ✕"; packet.className = "packet dead"; }
+        var item = document.createElement("li");
+        var mk = document.createElement("span");
+        mk.className = "mark " + (s.ok === true ? "ok" : s.ok === false ? "no" : "nt");
+        mk.textContent = s.ok === true ? "✓" : s.ok === false ? "✕" : "→";
+        var tx = document.createElement("span");
+        tx.textContent = s.text;
+        item.appendChild(mk); item.appendChild(tx);
+        logEl.appendChild(item);
+        timers.push(setTimeout(next, s.ok === false ? 900 : 480));
+      }, 560));
+    }
+    timers.push(setTimeout(next, 120));
+  }
+
+  /* ---------------- escenarios ---------------- */
+  var scHost = document.getElementById("scenarios");
+  SC.forEach(function(s){
+    var b = document.createElement("button");
+    b.className = "chip"; b.type = "button";
+    b.textContent = s.label;
+    b.setAttribute("aria-pressed", s === current ? "true" : "false");
+    b.addEventListener("click", function(){
+      current = s;
+      scHost.querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed","false"); });
+      b.setAttribute("aria-pressed","true");
+      document.getElementById("scDesc").textContent = s.desc;
+      clearScene();
+    });
+    scHost.appendChild(b);
+  });
+  document.getElementById("scDesc").textContent = current.desc;
+
+  document.getElementById("play").addEventListener("click", run);
+  document.getElementById("reset").addEventListener("click", function(){
+    rules = defaults(); renderRules(); clearScene();
+  });
+
+  rules = defaults();
+  renderRules();
+  clearScene();
+  window.addEventListener("resize", function(){ packet.style.opacity = "0"; });
+
+  /* ---------------- pestañas ---------------- */
+  var tabs = [["tab-sim","panel-sim"],["tab-state","panel-state"],["tab-quiz","panel-quiz"]];
+  function selectTab(id){
+    tabs.forEach(function(p){
+      var sel = p[0] === id, t = document.getElementById(p[0]);
+      t.setAttribute("aria-selected", sel ? "true" : "false");
+      t.tabIndex = sel ? 0 : -1;
+      document.getElementById(p[1]).hidden = !sel;
+    });
+  }
+  tabs.forEach(function(pair, k){
+    var t = document.getElementById(pair[0]);
+    t.addEventListener("click", function(){ selectTab(pair[0]); });
+    t.addEventListener("keydown", function(e){
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if(!d) return;
+      var next = tabs[(k + d + tabs.length) % tabs.length][0];
+      selectTab(next); document.getElementById(next).focus(); e.preventDefault();
+    });
+  });
+  selectTab("tab-sim");
+
+  /* ---------------- con estado / sin estado ---------------- */
+  var seq = [
+    { el:"s1", cls:"" }, { el:"n1", cls:"" },
+    { el:"s2", cls:"good" }, { el:"n2", cls:"good" },
+    { el:"s3", cls:"", mem:"conexión 203.0.113.25:54321 → web:443  ESTABLECIDA" },
+    { el:"n3", cls:"" },
+    { el:"s4", cls:"" }, { el:"n4", cls:"" },
+    { el:"s5", cls:"good" }, { el:"n5", cls:"bad" }
+  ];
+  var t2 = [];
+  function reset2(){
+    t2.forEach(clearTimeout); t2 = [];
+    seq.forEach(function(s){ document.getElementById(s.el).className = "flowrow"; });
+    var m = document.getElementById("mem");
+    m.textContent = ""; var g = document.createElement("span");
+    g.className = "ghostline"; g.textContent = "tabla de conexiones vacía"; m.appendChild(g);
+  }
+  document.getElementById("reset2").addEventListener("click", reset2);
+  document.getElementById("play2").addEventListener("click", function(){
+    reset2();
+    seq.forEach(function(s, k){
+      t2.push(setTimeout(function(){
+        document.getElementById(s.el).className = "flowrow on " + s.cls;
+        if(s.mem){ var m = document.getElementById("mem"); m.textContent = s.mem; }
+      }, 650 * (k + 1)));
+    });
+  });
+  reset2();
+
+  /* ---------------- retos ---------------- */
+  var QZ = [
+    { q:"La instancia web responde perfectamente a los clientes de Internet, pero «apt update» se queda colgado para siempre. ¿Qué falta?",
+      o:["Una regla de salida en el grupo de seguridad","Salida 80/443 y entrada 1024-65535 en la ACL","Una ruta al Internet Gateway","Una IP elástica"],
+      ok:1,
+      fb:"La salida del grupo de seguridad está abierta por defecto y la ruta ya existe (los clientes llegan). Cuando es la instancia la que llama, la ACL necesita permitir la ida por la SALIDA (80 y 443) y la vuelta por la ENTRADA (puertos efímeros)." },
+    { q:"Una IP concreta está atacando a todas las instancias de una subred. ¿Dónde la bloqueas?",
+      o:["En el grupo de seguridad de cada instancia","En la ACL de red de la subred","En la tabla de rutas","Quitando la IP pública"],
+      ok:1,
+      fb:"El grupo de seguridad solo sabe permitir, no denegar. La ACL admite reglas Deny y además actúa sobre toda la subred de una vez. La regla Deny tiene que llevar un número menor que la Allow general." },
+    { q:"Pruebas un puerto desde tu PC y te responde «Connection refused» al instante. ¿Qué sabes ya?",
+      o:["Que el grupo de seguridad lo bloquea","Que la ACL lo bloquea","Que la red deja pasar el paquete y no hay servicio escuchando","Que no hay ruta al Internet Gateway"],
+      ok:2,
+      fb:"Si la ACL o el grupo de seguridad lo bloquearan, el paquete se descartaría en silencio y verías un timeout. Un rechazo inmediato significa que el paquete ha llegado hasta el sistema operativo." },
+    { q:"app solo debe aceptar conexiones de las instancias web, que se crean y se destruyen con autoescalado. ¿Qué pones como origen de la regla?",
+      o:["El CIDR de la subred pública","La IP privada de web","El grupo de seguridad sg-web","0.0.0.0/0 y confiar en la ACL"],
+      ok:2,
+      fb:"Referenciar el grupo significa «cualquier interfaz que lleve puesto sg-web», así que sigue valiendo aunque las instancias cambien de IP o se multipliquen. El CIDR de la subred permitiría además cualquier otra cosa que alguien lance ahí." }
+  ];
+  var host = document.getElementById("quizHost");
+  var intro = document.createElement("p");
+  intro.className = "note";
+  intro.textContent = "Cuatro diagnósticos típicos. Elige y comprueba; puedes volver al simulador para reproducir cada caso.";
+  host.appendChild(intro);
+  QZ.forEach(function(item, idx){
+    var box = document.createElement("div");
+    box.className = "quiz";
+    var p = document.createElement("p");
+    p.className = "q"; p.textContent = (idx + 1) + ". " + item.q;
+    box.appendChild(p);
+    var opts = document.createElement("div");
+    opts.className = "opts";
+    var fb = document.createElement("div");
+    fb.className = "fb";
+    item.o.forEach(function(txt, k){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "opt"; b.textContent = txt;
+      b.addEventListener("click", function(){
+        opts.querySelectorAll(".opt").forEach(function(x){ x.className = "opt"; });
+        b.className = "opt " + (k === item.ok ? "good" : "bad");
+        if(k !== item.ok){
+          var good = opts.querySelectorAll(".opt")[item.ok];
+          good.className = "opt good";
+        }
+        fb.textContent = item.fb;
+        fb.className = "fb show";
+      });
+      opts.appendChild(b);
+    });
+    box.appendChild(opts);
+    box.appendChild(fb);
+    host.appendChild(box);
+  });
+})();
+</script>
+</body>
+</html>
