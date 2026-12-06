@@ -4,7 +4,7 @@
 
 ## Qué se trabaja
 
-Redes virtuales, subredes públicas y privadas, tablas de rutas, direccionamiento IPv4 e IPv6, IP públicas y elásticas, puertas de enlace, grupos de seguridad, acceso remoto seguro y conexión entre redes.
+Redes virtuales, subredes públicas y privadas, tablas de rutas, direccionamiento IPv4 e IPv6, IP públicas y elásticas, puertas de enlace, grupos de seguridad, listas de control de acceso de red, acceso remoto seguro y conexión entre redes.
 
 ## Recursos
 
@@ -12,7 +12,7 @@ Redes virtuales, subredes públicas y privadas, tablas de rutas, direccionamient
 - [Redes en la nube: VPC, subredes y gateways](../materiales/CC-D3-T35-Guia-RedesVPC.md): una red con subredes públicas y privadas construida pieza a pieza en la consola de AWS, con lo que cuesta cada recurso. Incluye un anexo sobre IPv6 y el gateway de solo salida.
 
 ### Laboratorios guiados
-*Próximamente.*
+- [Construye la red de la empresa en AWS](../materiales/CC-D3-T35-Lab-RedEmpresaConsola.md): una VPC completa montada en la consola a partir de requisitos, no de instrucciones, con presupuesto previo y cinco pruebas para demostrar que funciona.
 
 ### Videotutoriales
 *Próximamente.*

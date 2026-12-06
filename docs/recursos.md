@@ -13,7 +13,7 @@ Todos los materiales se elaboran con apoyo de IA generativa y los revisa el prof
 
 También puedes [buscar los materiales por módulo o por dominio de certificación](etiquetas.md).
 
-!!! info "Recursos publicados: 8 de 30"
+!!! info "Recursos publicados: 9 de 30"
     El catálogo se irá completando a lo largo del curso.
 
 ## Catálogo
@@ -26,5 +26,6 @@ También puedes [buscar los materiales por módulo o por dominio de certificaci�
 | [¿Quién se encarga de qué? Responsabilidad compartida](materiales/CC-D2-T21-Lab-ResponsabilidadCompartida.md) | Laboratorio guiado | Escala 1 |
 | [Redes en la nube: VPC, subredes y gateways](materiales/CC-D3-T35-Guia-RedesVPC.md) | Guía | Escala 2 |
 | [El viaje de un paquete: grupos de seguridad y ACL de red](materiales/CC-D3-T35-Animacion-ViajePaquete.md) | Animación interactiva | Escala 2 |
+| [Construye la red de la empresa en AWS](materiales/CC-D3-T35-Lab-RedEmpresaConsola.md) | Laboratorio guiado | Escala 2 |
 | [Crear una instancia EC2](materiales/CC-D3-T33-Guia-CrearInstanciaEC2.md) | Guía | Escala 3 |
 | [Docker: lo que pasa dentro de la VM](materiales/CC-D3-T33-Animacion-SimuladorDocker.md) | Animación interactiva | Kit · Docker |
